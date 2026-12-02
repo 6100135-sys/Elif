@@ -22,6 +22,7 @@ function draw() {
 
 function drawLine( x1,  y1,  x2,  y2,  depth) {
   //draw a line segment connecting (x1,y1) to (x2,y2)
+  strokeWeight(depth * 2);
   line(x1, y1, x2, y2,);
   
 }
@@ -42,6 +43,7 @@ function drawTree(x1, y1, angle, depth) {
 }
 
 function drawLeaf(x2, y2,depth){
+  strokeWeight(1);
   if (depth === 4){
     fill(random(255), random(255), random(255));
     circle(x2, y2, random(40));

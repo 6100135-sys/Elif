@@ -69,8 +69,8 @@ function mousePressed(){
   else {
     if(x-1 >= 0) flip(x-1, y);//left
     if(y-1 >= 0) flip(x, y-1);//up
-    if(y+1 >= 0) flip(x, y+1); // down
-    if(x+1 <= cols) flip(x+1, y);// right
+    if(y+1 < rows) flip(x, y+1); // down
+    if(x+1 < cols) flip(x+1, y); // right
     flip(x,y);
     console.log("Normal click!");
   }
