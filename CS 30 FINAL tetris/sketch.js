@@ -6,8 +6,8 @@
 // - describe what you did to take this project "above and beyond"
 
 
-let cols = 10;
-let rows = 20;
+let cols = 20;
+let rows = 30;
 let tileSize = 30;
 
 let board = [];
