@@ -6,8 +6,8 @@
 // - describe what you did to take this project "above and beyond"
 
 
-let cols = 20;
-let rows = 30;
+let cols = 10;
+let rows = 20;
 let tileSize = 30;
 
 let board = [];
@@ -52,7 +52,7 @@ let colors = [
 ];
 
 function setup() {
-  createCanvas(cols * tileSize, rows * tileSize + 60);
+  createCanvas(cols * tileSize + 300 , rows * tileSize + 60);
   newGame();
 }
 
@@ -74,6 +74,8 @@ function draw() {
   fill(255);
   textSize(18);
   text("Score: " + score, 10, height - 20);
+  text("Next piece",325,height - 630);
+  text("High Score: ", 150, height - 20);
 
   if (gameOver) {
     fill(255, 0, 0);
@@ -279,4 +281,8 @@ function keyPressed() {
   if (key === 'w' || key === 'W') {
     rotatePiece(); // Rotate
   }
+}
+
+function NextBock(){
+
 }
