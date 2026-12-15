@@ -12,9 +12,13 @@ let tileSize = 30;
 
 let board = [];
 let currentPiece;
+let nextPiece;
 
 let score = 0;
+let highScore = 0;
 let gameOver = false;
+let paused = false;
+
 let dropCounter = 0;
 let dropSpeed = 30;
 
@@ -52,14 +56,18 @@ let colors = [
 ];
 
 function setup() {
-  createCanvas(cols * tileSize + 300 , rows * tileSize + 60);
+  createCanvas(cols * tileSize + 300, rows * tileSize + 60);
+
+  highScore = Number(localStorage.getItem("tetrisHighScore")) || 0;
+
   newGame();
 }
 
 function draw() {
   background(30);
 
-  if (!gameOver) {
+  // Move piece automatically
+  if (!gameOver && !paused) {
     dropCounter++;
 
     if (dropCounter >= dropSpeed) {
@@ -70,13 +78,44 @@ function draw() {
 
   drawBoard();
   drawPiece();
+  NextBock();
 
   fill(255);
   textSize(18);
-  text("Score: " + score, 10, height - 20);
-  text("Next piece",325,height - 630);
-  text("High Score: ", 150, height - 20);
+  text("Next piece", 355, height - 600);
+  text("W - Rotate", 355, height - 250);
+  text("A - Move left", 355, height - 225);
+  text("S - Move down", 355, height - 200);
+  text("D - Move right", 355, height - 175);
+  text("R - Restart", 355, height - 150);
+  text("P - Pause", 355, height - 125);
 
+  // Score
+  fill(255);
+  textSize(18);
+  text("Score: " + score, 10, height - 20);
+  text("High Score: " + highScore, 150, height - 20);
+
+  // Pause button
+  fill(paused ? "green" : "orange");
+  rect(350, 300, 120, 40);
+
+  fill(0);
+  textSize(18);
+  textAlign(CENTER, CENTER);
+  text(paused ? "Resume" : "Pause", 410, 320);
+  textAlign(LEFT, BASELINE);
+
+  // Paused message
+  if (paused && !gameOver) {
+    fill(255, 200, 0);
+    textSize(35);
+    textAlign(CENTER);
+    text("PAUSED", width / 2, height / 2);
+    textAlign(LEFT);
+  }
+
+  // Game over message
   if (gameOver) {
     fill(255, 0, 0);
     textSize(35);
@@ -101,19 +140,36 @@ function newGame() {
 
   score = 0;
   gameOver = false;
+  paused = false;
   dropCounter = 0;
+  dropSpeed = 30;
 
   spawnPiece();
 }
 
 function spawnPiece() {
-  let index = floor(random(shapes.length));
+
+  if (nextPiece === undefined) {
+    let index = floor(random(shapes.length));
+
+    nextPiece = {
+      shape: shapes[index],
+      color: colors[index]
+    };
+  }
 
   currentPiece = {
-    shape: shapes[index],
-    color: colors[index],
+    shape: nextPiece.shape,
+    color: nextPiece.color,
     x: floor(cols / 2) - 1,
     y: 0
+  };
+
+  let index = floor(random(shapes.length));
+
+  nextPiece = {
+    shape: shapes[index],
+    color: colors[index]
   };
 
   if (collision(currentPiece.x, currentPiece.y, currentPiece.shape)) {
@@ -178,7 +234,7 @@ function collision(px, py, shape) {
 }
 
 function movePiece(dx, dy) {
-  if (gameOver) return;
+  if (gameOver || paused) return;
 
   if (!collision(
     currentPiece.x + dx,
@@ -232,13 +288,30 @@ function clearRows() {
 
       board.unshift(newRow);
 
+      // Increase score
       score += 100;
+
+      // Update high score
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("tetrisHighScore", highScore);
+      }
+
+      // Increase difficulty
+      dropSpeed = 30 - floor(score / 200) * 3;
+
+      if (dropSpeed < 5) {
+        dropSpeed = 5;
+      }
+
       y++;
     }
   }
 }
 
 function rotatePiece() {
+  if (paused || gameOver) return;
+
   let oldShape = currentPiece.shape;
 
   let newShape = [];
@@ -257,32 +330,75 @@ function rotatePiece() {
 }
 
 function keyPressed() {
+
+  // Pause with P
+  if (key === 'p' || key === 'P') {
+    if (!gameOver) {
+      paused = !paused;
+    }
+    return;
+  }
+
+  // Restart with R
   if (key === 'r' || key === 'R') {
-    rotatePiece();
     if (gameOver) {
       newGame();
     }
+    return;
   }
 
- if (gameOver) return;
+  if (gameOver || paused) return;
 
+  // Move left
   if (key === 'a' || key === 'A') {
-    movePiece(-1, 0); // Left
+    movePiece(-1, 0);
   }
 
+  // Move right
   if (key === 'd' || key === 'D') {
-    movePiece(1, 0); // Right
+    movePiece(1, 0);
   }
 
+  // Move down
   if (key === 's' || key === 'S') {
-    movePiece(0, 1); // Down
+    movePiece(0, 1);
   }
 
+  // Rotate
   if (key === 'w' || key === 'W') {
-    rotatePiece(); // Rotate
+    rotatePiece();
   }
 }
 
-function NextBock(){
+function mousePressed() {
+  // Check if pause button was clicked
+  if (mouseX > 350 && mouseX < 470 &&
+      mouseY > 300 && mouseY < 340) {
 
+    if (!gameOver) {
+      paused = !paused;
+    }
+  }
+}
+
+function NextBock() {
+  let shape = nextPiece.shape;
+
+  for (let y = 0; y < shape.length; y++) {
+    for (let x = 0; x < shape[y].length; x++) {
+
+      if (shape[y][x] === 1) {
+
+        fill(nextPiece.color);
+        stroke(255);
+
+        rect(
+          350 + x * tileSize,
+          120 + y * tileSize,
+          tileSize,
+          tileSize
+        );
+      }
+    }
+  }
 }
